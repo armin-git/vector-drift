@@ -207,23 +207,25 @@ export class VectorRadar {
       ctx.strokeStyle = "#0b0e13";
       ctx.stroke();
 
-      // Label placement (avoid overcrowding when many guesses)
-      if (screenPoints.length <= 10 || isLatest || isHovered || p.isWinner || p === topPoint) {
+      // Label placement (avoid duplicating center label and clamp inside canvas bounds)
+      const overlapsCenter = p.isWinner && this.mode !== "sandbox";
+      if (!overlapsCenter && (screenPoints.length <= 10 || isLatest || isHovered || p.isWinner || p === topPoint)) {
         const label = p.word.length > 14 ? `${p.word.slice(0, 13)}…` : p.word;
         ctx.font = isHovered || isLatest
           ? '600 11px "Space Grotesk", sans-serif'
           : '500 10.5px "Inter", sans-serif';
-        ctx.textAlign = p.sx > cx + 10 ? "left" : p.sx < cx - 10 ? "right" : "center";
-        const lx = p.sx > cx + 10 ? p.sx + 9 : p.sx < cx - 10 ? p.sx - 9 : p.sx;
-        const ly = p.sy < cy ? p.sy - 9 : p.sy + 16;
-
-        ctx.fillStyle = "rgba(11, 14, 19, 0.72)";
         const textW = ctx.measureText(label).width;
-        const bx = ctx.textAlign === "left" ? lx - 3 : ctx.textAlign === "right" ? lx - textW - 3 : lx - textW / 2 - 3;
+        const align = p.sx > cx + 10 ? "left" : p.sx < cx - 10 ? "right" : "center";
+        const rawBx = align === "left" ? p.sx + 6 : align === "right" ? p.sx - textW - 12 : p.sx - textW / 2 - 3;
+        const bx = Math.max(6, Math.min(s - textW - 12, rawBx));
+        const ly = Math.max(16, Math.min(s - 8, p.sy < cy ? p.sy - 9 : p.sy + 16));
+
+        ctx.fillStyle = "rgba(11, 14, 19, 0.82)";
         ctx.fillRect(bx, ly - 10, textW + 6, 13);
 
+        ctx.textAlign = "left";
         ctx.fillStyle = isHovered || isLatest || p.isWinner ? "#f3f6fa" : "rgba(243, 246, 250, 0.85)";
-        ctx.fillText(label, lx, ly);
+        ctx.fillText(label, bx + 3, ly);
       }
     }
 
