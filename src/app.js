@@ -471,9 +471,7 @@ async function handleMathSubmit(event) {
     const cosTarget = cosineSimilarity(targetVec, vecGuess);
     const cosAnswer = cosineSimilarity(vecAnswer, vecGuess);
     const exactMatch = puzzle.answers.includes(normalized);
-    const scorePct = exactMatch
-      ? Math.max(96, toScorePercent(cosTarget, "math"))
-      : toScorePercent(cosTarget, "math");
+    const scorePct = toScorePercent(cosTarget, "math");
     const isWinner = exactMatch || cosAnswer >= 0.86 || scorePct >= 80;
 
     const band = temperatureBand(scorePct, isWinner);
@@ -543,7 +541,7 @@ async function handleHuntSubmit(event) {
     const basis = buildTangentBasis(vecTarget, vecAnchorA, vecAnchorB);
     const cos = cosineSimilarity(vecTarget, vecGuess);
     const isWinner = normalized === cleanTerm(puzzle.word) || cos >= 0.94;
-    const scorePct = isWinner ? 100 : toScorePercent(cos, "hunt");
+    const scorePct = toScorePercent(cos, "hunt");
     const band = temperatureBand(scorePct, isWinner);
 
     round.orderCounter += 1;
